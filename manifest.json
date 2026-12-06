@@ -1,0 +1,16 @@
+{
+  "name": "אלוף השיעורים",
+  "short_name": "אלוף השיעורים",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06133d",
+  "theme_color": "#06133d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
