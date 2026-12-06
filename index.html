@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06133d">
+<title>אלוף השיעורים</title>
+<style>
+:root{--bg:#06133d;--panel:#0b205e;--blue:#087bff;--cyan:#16d9ff;--gold:#ffd34e;--white:#f5f8ff;--muted:#b9cbff;--green:#20e58a;--line:#176ee7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#123c9a 0,#071747 48%,#030b25 100%);color:var(--white);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px 14px 12px;text-align:center}h1{margin:0;font-size:clamp(29px,6vw,43px);color:#fff;text-shadow:0 0 12px var(--cyan),0 0 26px #087bff}header p{color:var(--muted);margin:8px 0}
+.wrap{max-width:1050px;margin:auto;padding:12px;display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
+.panel{background:linear-gradient(145deg,rgba(14,44,117,.96),rgba(3,15,53,.98));border:1px solid #168dff;border-radius:20px;padding:16px;box-shadow:0 0 16px #007bff66,inset 0 0 18px #0b58bd33;margin-bottom:13px}
+.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat{background:#071743;border:1px solid #176ee7;border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;color:var(--gold);font-size:24px;margin-bottom:4px}
+h2{margin:2px 0 14px;color:#e9f8ff;font-size:22px}button,select,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#00aaff,#0755df);color:white;font-weight:bold;cursor:pointer;box-shadow:0 0 12px #00aaff66}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed}
+.add{width:100%;margin-top:12px;background:linear-gradient(135deg,#14e58b,#069b61);font-size:17px}
+.task{display:flex;align-items:center;gap:10px;padding:12px;margin:9px 0;border:1px solid #147ce9;border-radius:14px;background:#071943}.task.done{border-color:#15d88a;background:#073c42}.task .info{flex:1;min-width:0}.task b{display:block;font-size:16px;overflow-wrap:anywhere}.task small{color:#a9c8ff}.task .points{color:var(--gold);font-weight:bold;white-space:nowrap}.task input[type=checkbox]{width:22px;height:22px;accent-color:#10db83;flex-shrink:0}
+.task-actions{display:flex;gap:5px}.mini{padding:7px 9px;font-size:13px;background:#294b8a;box-shadow:none}
+.progress{height:13px;background:#06102d;border-radius:20px;overflow:hidden;border:1px solid #267ce7;margin:9px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#11d879,#d7ff50);transition:width .3s}
+.rank{font-size:24px;color:var(--gold);font-weight:bold}.muted{color:var(--muted);font-size:14px;line-height:1.5}.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}.medal{background:#081943;border:1px solid #1b69c9;border-radius:12px;padding:10px 4px}.medal span{font-size:28px;display:block;filter:grayscale(1);opacity:.45}.medal.earned span{filter:none;opacity:1}.medal small{color:var(--muted);display:block;margin-top:4px}
+.challenge{padding:10px;border-radius:12px;background:#081943;margin:8px 0;border:1px solid #1b69c9}
+label{display:block;margin:10px 0 5px;color:#dceaff}input[type=text],input[type=time],input[type=date],select{width:100%;padding:11px;border-radius:10px;border:1px solid #3788e8;background:#06163e;color:white}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid .full{grid-column:1/-1}.hidden{display:none}.checks{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.checks label{display:flex;align-items:center;gap:5px;margin:3px 0;font-size:14px}.checks input{accent-color:#13db87;width:18px;height:18px}
+.notice{font-size:13px;color:#b9d5ff;line-height:1.55}.footer{text-align:center;padding:18px;color:var(--gold);font-weight:bold}
+.empty{text-align:center;padding:18px;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.status{padding:9px;border-radius:10px;background:#071943;color:#b9d5ff;font-size:13px;margin-top:8px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.topstats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px 4px}.stat strong{font-size:20px}.task{gap:7px;padding:9px}.task .points{font-size:13px}.mini{padding:7px}}
+</style>
+</head>
+<body>
+<header><h1>🏆 אלוף השיעורים</h1><p>כל משימה מקרבת אותך להיות אלוף אמיתי!</p></header>
+<main class="wrap">
+<section>
+ <div class="topstats">
+  <div class="stat"><strong id="points">0 ⭐</strong><span>הנקודות שלי</span></div>
+  <div class="stat"><strong id="doneCount">0</strong><span>משימות שהושלמו</span></div>
+  <div class="stat"><strong id="medalCount">0 🥇</strong><span>מדליות</span></div>
+ </div>
+ <div class="panel">
+  <h2>📋 המשימות שלי</h2>
+  <div id="tasks"><p class="empty">עדיין אין משימות. הוסף את המשימה הראשונה שלך!</p></div>
+  <button class="add" id="showForm">＋ הוסף משימה</button>
+  <div id="form" class="hidden">
+   <hr style="border-color:#1a5eb2;margin:16px 0">
+   <h2 id="formTitle">משימה חדשה</h2>
+   <div class="formgrid">
+    <div class="full"><label for="taskName">שם המשימה</label><input id="taskName" type="text" maxlength="90" placeholder="למשל: לפתור תרגילים"></div>
+    <div><label for="subject">מקצוע</label><select id="subject"><option>מתמטיקה</option><option>עברית</option><option>אנגלית</option><option>מדעים</option><option>היסטוריה</option><option>אמנות</option><option>חינוך גופני</option><option>אחר</option></select></div>
+    <div id="customSubjectWrap" class="hidden"><label for="customSubject">שם המקצוע</label><input id="customSubject" type="text" maxlength="40" placeholder="כתוב מקצוע"></div>
+    <div><label for="date">תאריך יעד</label><input id="date" type="date"></div>
+    <div><label for="time">שעת יעד</label><input id="time" type="time" value="17:00"></div>
+    <div class="full"><label>תזכורות</label><div class="checks">
+      <label><input type="checkbox" id="rem60" checked> שעה לפני</label>
+      <label><input type="checkbox" id="rem15" checked> 15 דקות לפני</label>
+      <label><input type="checkbox" id="rem0" checked> בדיוק בזמן</label>
+    </div></div>
+   </div>
+   <div class="row" style="margin-top:12px"><button id="saveTask">שמור משימה</button><button id="cancel" style="background:#344b7d">ביטול</button></div>
+  </div>
+ </div>
+</section>
+<aside>
+ <div class="panel">
+  <h2>🏅 הדרגה שלי</h2><div class="rank" id="rank">מתחיל</div>
+  <div class="progress"><div class="bar" id="rankBar"></div></div>
+  <div class="muted" id="rankText">0 מתוך 100 נקודות לדרגה הבאה</div>
+ </div>
+ <div class="panel">
+  <h2>🎯 אתגרים</h2>
+  <div class="challenge">השלם 3 משימות כדי להשלים את האתגר היומי ולקבל 50 נקודות בונוס!</div>
+  <div class="progress"><div class="bar" id="challengeBar"></div></div>
+  <div class="muted" id="challengeText">0 מתוך 3 משימות הושלמו היום</div>
+ </div>
+ <div class="panel">
+  <h2>🥇 המדליות שלי</h2>
+  <div class="medals">
+   <div class="medal" id="medal1"><span>🌟</span><b>מתחיל</b><small>משימה ראשונה</small></div>
+   <div class="medal" id="medal5"><span>📚</span><b>חרוץ</b><small>5 משימות</small></div>
+   <div class="medal" id="medal10"><span>🏆</span><b>אלוף</b><small>10 משימות</small></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>🔔 התראות</h2>
+  <p class="notice">אפשר להפעיל התראות בדפדפן. כדי לקבל אותן גם כשהאתר סגור, צריך לפרסם את האפליקציה ולהגדיר שירות התראות מיוחד. בגרסה הזו התזכורות פועלות כשהאפליקציה פתוחה.</p>
+  <button id="notify">אפשר התראות</button>
+  <div class="status" id="notifyStatus">טרם ניתנה הרשאה להתראות.</div>
+ </div>
+ <div class="panel">
+  <h2>💾 הנתונים שלך</h2>
+  <p class="notice">המשימות והנקודות נשמרות במכשיר ובדפדפן הזה.</p>
+  <button id="export" style="background:#294b8a">הורד גיבוי של הנתונים</button>
+ </div>
+</aside>
+</main>
+<div class="footer">⭐ כל הכבוד! ממשיכים בדרך להיות אלוף השיעורים ⭐</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let tasks=[],points=0,editId=null,bonusDays=[];
+try{tasks=JSON.parse(localStorage.getItem('champ_tasks')||'[]');points=Number(localStorage.getItem('champ_points')||0);bonusDays=JSON.parse(localStorage.getItem('champ_bonus')||'[]')}catch(e){tasks=[];points=0;bonusDays=[]}
+function persist(){localStorage.setItem('champ_tasks',JSON.stringify(tasks));localStorage.setItem('champ_points',String(points));localStorage.setItem('champ_bonus',JSON.stringify(bonusDays))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const root=$('tasks');
+ if(!tasks.length)root.innerHTML='<p class="empty">עדיין אין משימות. הוסף את המשימה הראשונה שלך!</p>';
+ else root.innerHTML=tasks.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(t=>`<div class="task ${t.done?'done':''}"><input aria-label="סמן כהושלם" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><div class="info"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(t.subject)} · ${t.date.split('-').reverse().join('/')} · ${t.time}</small></div><span class="points">${t.done?'הושלם':'＋10 ⭐'}</span><div class="task-actions"><button class="mini" onclick="editTask('${t.id}')">ערוך</button><button class="mini" onclick="deleteTask('${t.id}')">מחק</button></div></div>`).join('');
+ const completed=tasks.filter(t=>t.done).length;
+ $('points').textContent=points+' ⭐';$('doneCount').textContent=completed;
+ const medals=[completed>=1,completed>=5,completed>=10];$('medalCount').textContent=medals.filter(Boolean).length+' 🥇';
+ $('medal1').classList.toggle('earned',medals[0]);$('medal5').classList.toggle('earned',medals[1]);$('medal10').classList.toggle('earned',medals[2]);
+ const levels=[['מתחיל',0,100],['מתקדם',100,250],['מומחה',250,500],['אלוף',500,1000],['אלוף-על',1000,1500]];
+ let ix=0;for(let i=0;i<levels.length;i++)if(points>=levels[i][1])ix=i;
+ let level=levels[ix],next=levels[ix+1],base=level[1],end=next?next[1]:level[2];
+ $('rank').textContent=level[0];$('rankBar').style.width=Math.min(100,Math.max(0,(points-base)/(end-base)*100))+'%';
+ $('rankText').textContent=next?`${points-base} מתוך ${end-base} נקודות לדרגה ${next[0]}`:'הגעת לדרגה הגבוהה ביותר!';
+ const doneToday=tasks.filter(t=>t.done&&t.completedDate===today()).length;
+ $('challengeBar').style.width=Math.min(100,doneToday/3*100)+'%';$('challengeText').textContent=`${Math.min(doneToday,3)} מתוך 3 משימות הושלמו היום`;
+ persist();
+}
+window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;if(t.done){points+=10;t.completedDate=today()}else{points=Math.max(0,points-10);t.completedDate=null}render()};
+window.deleteTask=id=>{if(!confirm('למחוק את המשימה?'))return;tasks=tasks.filter(t=>t.id!==id);render()};
+window.editTask=id=>{let t=tasks.find(x=>x.id===id);if(!t)return;editId=id;$('formTitle').textContent='עריכת משימה';$('taskName').value=t.name;$('subject').value=['מתמטיקה','עברית','אנגלית','מדעים','היסטוריה','אמנות','חינוך גופני','אחר'].includes(t.subject)?t.subject:'אחר';$('customSubjectWrap').classList.toggle('hidden',$('subject').value!=='אחר');$('customSubject').value=$('subject').value==='אחר'?t.subject:'';$('date').value=t.date;$('time').value=t.time;$('rem60').checked=t.reminders.includes(60);$('rem15').checked=t.reminders.includes(15);$('rem0').checked=t.reminders.includes(0);$('form').classList.remove('hidden');$('taskName').focus()};
+$('showForm').onclick=()=>{editId=null;$('formTitle').textContent='משימה חדשה';$('taskName').value='';$('subject').value='מתמטיקה';$('customSubjectWrap').classList.add('hidden');$('date').value=today();$('time').value='17:00';$('rem60').checked=$('rem15').checked=$('rem0').checked=true;$('form').classList.remove('hidden');$('taskName').focus()};
+$('subject').onchange=()=>{$('customSubjectWrap').classList.toggle('hidden',$('subject').value!=='אחר')};
+$('cancel').onclick=()=>{$('form').classList.add('hidden');editId=null};
+$('saveTask').onclick=()=>{
+ let name=$('taskName').value.trim(),subject=$('subject').value==='אחר'?$('customSubject').value.trim():$('subject').value,date=$('date').value,time=$('time').value;
+ if(!name){alert('צריך לכתוב שם למשימה');return}if(!subject){alert('צריך לבחור או לכתוב מקצוע');return}if(!date||!time){alert('צריך לבחור תאריך ושעה');return}
+ let reminders=[];if($('rem60').checked)reminders.push(60);if($('rem15').checked)reminders.push(15);if($('rem0').checked)reminders.push(0);
+ if(editId){let t=tasks.find(x=>x.id===editId);Object.assign(t,{name,subject,date,time,reminders,fired:[]})}else tasks.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,subject,date,time,reminders,done:false,fired:[]});
+ $('form').classList.add('hidden');editId=null;render();
+};
+$('notify').onclick=async()=>{if(!('Notification'in window)){$('notifyStatus').textContent='הדפדפן הזה לא תומך בהתראות.';return}let p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'מעולה! ההרשאה להתראות אושרה. השאר את האפליקציה פתוחה כדי שהתזכורות יפעלו.':p==='denied'?'ההתראות חסומות. אפשר לשנות זאת בהגדרות הדפדפן.':'לא ניתנה הרשאה להתראות.';if(p==='granted')new Notification('אלוף השיעורים',{body:'ההתראות הופעלו בהצלחה!'})};
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=Date.now();for(let t of tasks){if(t.done)continue;let due=new Date(t.date+'T'+t.time).getTime();if(!Number.isFinite(due))continue;for(let mins of t.reminders||[]){let key=String(mins);let fireAt=due-mins*60000;if(now>=fireAt&&now<fireAt+60000&&!(t.fired||[]).includes(key)){new Notification(mins===0?'הגיע הזמן למשימה!':'תזכורת לשיעורי הבית',{body:`${t.name} · ${t.subject}${mins?` בעוד ${mins===60?'שעה':'15 דקות'}`:' — עכשיו!'}`});t.fired=t.fired||[];t.fired.push(key);persist()}}}}
+setInterval(checkReminders,15000);
+$('export').onclick=()=>{let data=JSON.stringify({tasks,points,bonusDays},null,2),blob=new Blob([data],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='אלוף-השיעורים-גיבוי.json';a.click();URL.revokeObjectURL(a.href)};
+$('date').value=today();render();
+</script>
+</body></html>
